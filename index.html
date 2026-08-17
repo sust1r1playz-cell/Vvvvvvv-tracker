@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aesthetic Gym & Nutrition Hub</title>
+  <!-- HTML5 QR Code Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #38bdf8;
+      --accent: #818cf8;
+      --pf-yellow: #facc15;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #eab308;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 15px; max-width: 1000px; margin: 0 auto; line-height: 1.5; }
+    
+    header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 15px; }
+    h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+    p.subtitle { color: var(--text-dim); font-size: 0.9rem; }
+
+    /* Smart Banner */
+    .status-banner {
+      background: #1e1b4b; border: 2px solid var(--accent); border-radius: 10px; padding: 15px; margin-bottom: 25px; text-align: center;
+    }
+    .status-banner h2 { font-size: 1.2rem; color: var(--pf-yellow); margin-bottom: 5px; }
+    .status-banner p { font-size: 0.9rem; color: var(--text); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; margin-bottom: 25px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { color: var(--accent); font-size: 1.2rem; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+
+    /* Workout & Traffic Light Styles */
+    .ex-card { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .ex-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.95rem; margin-bottom: 4px; }
+    .ex-muscle { color: var(--pf-yellow); font-size: 0.75rem; font-weight: 600; }
+    .weight-display { color: var(--primary); font-size: 0.9rem; font-weight: bold; margin: 4px 0; }
+    
+    .set-checkboxes { display: flex; gap: 10px; margin: 8px 0; align-items: center; font-size: 0.85rem; }
+    .set-checkboxes label { display: flex; align-items: center; gap: 4px; color: var(--text-dim); cursor: pointer; }
+    .set-checkboxes input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    .traffic-btns { display: flex; gap: 6px; margin-top: 8px; }
+    .traffic-btn {
+      flex: 1; padding: 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer; background: #1e293b; color: var(--text); transition: 0.2s;
+    }
+    .traffic-btn.easy:hover, .traffic-btn.easy.active { background: #15803d; color: #fff; }
+    .traffic-btn.ok:hover, .traffic-btn.ok.active { background: #a16207; color: #fff; }
+    .traffic-btn.hard:hover, .traffic-btn.hard.active { background: #b91c1c; color: #fff; }
+
+    /* Calculator & Form Styling */
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 3px; }
+    input[type="number"], input[type="text"] {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.9rem;
+    }
+    .btn-group { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    button.main-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 6px; background: var(--primary); color: #000; font-weight: bold; cursor: pointer; font-size: 0.95rem;
+    }
+    button.secondary { background: var(--border); color: var(--text); padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    button:hover { opacity: 0.9; }
+
+    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-top: 10px; background: #000; display: none; }
+
+    /* Daily Log Display */
+    .progress-bar-container { margin-bottom: 10px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px; }
+    .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+    .log-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Aesthetic Teen Gym Hub</h1>
+    <p class="subtitle">Smart PF Workout Tracker & Live Barcode Nutrition Scanner</p>
+  </header>
+
+  <!-- SMART SCHEDULER BANNER -->
+  <div class="status-banner" id="statusBanner">
+    <h2 id="bannerTitle">Calculated Status Loading...</h2>
+    <p id="bannerSub">Evaluating recent workout logs...</p>
+  </div>
+
+  <div class="grid">
+    <!-- WORKOUT TRACKER CARD -->
+    <div class="card" style="grid-column: span 2;">
+      <h2>🏋️ Today's Planet Fitness Workout</h2>
+      <p style="font-size:0.85rem; color:var(--text-dim); margin-bottom:12px;">
+        Tap set boxes as you complete them. Mark how it felt (🟢 🟡 🔴) to automatically update your weights for next time!
+      </p>
+
+      <div id="workoutContainer">
+        <!-- Dynamic Exercises Render Here -->
+      </div>
+
+      <button class="main-btn" id="finishWorkoutBtn" style="margin-top:15px;" onclick="completeWorkout()">
+        Complete Workout & Save Progress
+      </button>
+    </div>
+
+    <!-- NUTRITION TARGETS -->
+    <div class="card">
+      <h2>🥩 Daily Targets</h2>
+      <ul style="list-style:none; font-size:0.9rem;">
+        <li style="margin-bottom:8px;"><strong>Calories:</strong> 2,100 kcal</li>
+        <li style="margin-bottom:8px;"><strong>Protein:</strong> 130 g</li>
+        <li style="margin-bottom:8px;"><strong>Fiber:</strong> 28 g</li>
+        <li style="margin-bottom:8px;"><strong>Calcium:</strong> 1,300 mg</li>
+        <li style="margin-bottom:8px;"><strong>Water:</strong> 2.5–3 Liters</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- BARCODE SCANNER & CALCULATOR -->
+    <div class="card">
+      <h2>📷 Barcode Scanner & Calculator</h2>
+      <button class="secondary" style="width:100%; margin-bottom:10px;" id="startScanBtn" onclick="toggleScanner()">Open Camera Scanner</button>
+      <div id="reader"></div>
+
+      <form id="calcForm" style="margin-top:10px;">
+        <div class="form-group">
+          <label for="foodName">Food Name</label>
+          <input type="text" id="foodName" placeholder="e.g. Protein Shake" required />
+        </div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom:0;">
+          <div class="form-group"><label>Calories</label><input type="number" id="calPerServing" placeholder="150" required /></div>
+          <div class="form-group"><label>Protein (g)</label><input type="number" id="proteinPerServing" placeholder="15" required /></div>
+          <div class="form-group"><label>Fiber (g)</label><input type="number" id="fiberPerServing" placeholder="3" required /></div>
+          <div class="form-group"><label>Calcium (mg)</label><input type="number" id="calciumPerServing" placeholder="200" required /></div>
+        </div>
+        <div class="form-group">
+          <label for="servingsEaten">Servings Consumed</label>
+          <input type="number" step="0.1" id="servingsEaten" value="1" required />
+        </div>
+        <div class="btn-group">
+          <button type="button" class="main-btn" onclick="calculateAndLog()">Log Meal</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- DAILY NUTRITION LOG -->
+    <div class="card">
+      <h2>📊 Daily Nutrition Tracker</h2>
+      <div class="progress-bar-container">
+        <div class="progress-labels"><span>Calories</span><span id="calLabel">0 / 2100 kcal</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="calBar"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-labels"><span>Protein</span><span id="proteinLabel">0 / 130 g</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="proteinBar"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-labels"><span>Fiber</span><span id="fiberLabel">0 / 28 g</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="fiberBar"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-labels"><span>Calcium</span><span id="calciumLabel">0 / 1300 mg</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="calciumBar"></div></div>
+      </div>
+
+      <h3 style="font-size:0.9rem; margin:12px 0 6px 0;">Logged Today:</h3>
+      <div id="logList"><p style="font-size:0.8rem; color:var(--text-dim);">No meals logged yet.</p></div>
+      <button class="secondary" style="width:100%; margin-top:12px;" onclick="resetDailyLog()">Reset Daily Log</button>
+    </div>
+  </div>
+
+  <script>
+    // --- WORKOUT ROUTINE DATABASE ---
+    const ROUTINES = [
+      {
+        id: "day1", name: "Day 1: Upper Push (Chest & Side Shoulders)",
+        exercises: [
+          { id: "lat_raise", name: "Seated Lateral Raise Machine", muscle: "SIDE DELTS (Shoulder Width)", defaultW: 10, reps: "4 sets × 12–15 reps" },
+          { id: "inc_press", name: "Incline Chest Press Machine", muscle: "UPPER CHEST", defaultW: 40, reps: "3 sets × 8–10 reps" },
+          { id: "chest_press", name: "Seated Chest Press Machine", muscle: "MID CHEST", defaultW: 45, reps: "3 sets × 10–12 reps" },
+          { id: "pec_fly", name: "Pec Fly Machine", muscle: "CHEST ISOLATION", defaultW: 35, reps: "3 sets × 12–15 reps" },
+          { id: "tri_push", name: "Cable Triceps Rope Pushdown", muscle: "TRICEPS", defaultW: 20, reps: "3 sets × 12 reps" }
+        ]
+      },
+      {
+        id: "day2", name: "Day 2: Lower Body & Abs",
+        exercises: [
+          { id: "leg_press", name: "Seated Leg Press Machine", muscle: "QUADRICEPS & GLUTES", defaultW: 110, reps: "4 sets × 10–12 reps" },
+          { id: "leg_curl", name: "Seated Leg Curl Machine", muscle: "HAMSTRINGS", defaultW: 50, reps: "3 sets × 10–12 reps" },
+          { id: "leg_ext", name: "Leg Extension Machine", muscle: "QUAD ISOLATION", defaultW: 45, reps: "3 sets × 12–15 reps" },
+          { id: "calf_ext", name: "Calf Extension on Leg Press", muscle: "CALVES", defaultW: 90, reps: "4 sets × 15 reps" },
+          { id: "ab_crunch", name: "Ab Crunch Machine", muscle: "ABS / CORE", defaultW: 30, reps: "3 sets × 15 reps" }
+        ]
+      },
+      {
+        id: "day3", name: "Day 3: Upper Pull (Back V-Taper & Biceps)",
+        exercises: [
+          { id: "lat_pull", name: "Lat Pulldown Machine", muscle: "LATS (Back Width / V-Taper)", defaultW: 60, reps: "4 sets × 8–10 reps" },
+          { id: "cable_row", name: "Seated Cable Row Machine", muscle: "UPPER BACK", defaultW: 50, reps: "3 sets × 10–12 reps" },
+          { id: "rear_delt", name: "Rear Delt Machine Fly", muscle: "REAR DELTOIDS (3D Look)", defaultW: 25, reps: "4 sets × 12–15 reps" },
+          { id: "mach_curl", name: "Machine Bicep Curl", muscle: "BICEPS", defaultW: 20, reps: "3 sets × 10–12 reps" },
+          { id: "hammer_curl", name: "Cable Rope Hammer Curl", muscle: "BRACHIALIS (Arm Thickness)", defaultW: 20, reps: "3 sets × 12 reps" }
+        ]
+      },
+      {
+        id: "day4", name: "Day 4: Shoulder Width & Arm Focus",
+        exercises: [
+          { id: "sh_press", name: "Seated Shoulder Press Machine", muscle: "FRONT DELTS", defaultW: 35, reps: "3 sets × 10 reps" },
+          { id: "cable_lat", name: "Single-Arm Low Cable Lateral Raise", muscle: "SIDE DELTS (Max Width)", defaultW: 5, reps: "4 sets × 12–15 reps" },
+          { id: "tri_ext", name: "Overhead Cable Triceps Extension", muscle: "TRICEPS (Long Head)", defaultW: 20, reps: "3 sets × 12 reps" },
+          { id: "bar_curl", name: "Standing Cable Straight-Bar Curl", muscle: "BICEPS", defaultW: 25, reps: "3 sets × 10–12 reps" }
+        ]
+      }
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let weights = JSON.parse(localStorage.getItem('ex_weights')) || {};
+    let logs = JSON.parse(localStorage.getItem('workout_logs')) || []; // Array of {date, dayIdx}
+    let feedbackState = {}; // Stores traffic light feedback for current active workout
+
+    function initScheduler() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerSub = document.getElementById('bannerSub');
+
+      // Check if worked out today
+      const workedToday = logs.length > 0 && logs[logs.length - 1].date === todayStr;
+
+      // Check consecutive days (Did user lift yesterday and day before?)
+      const yesterdayStr = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const prevDayStr = new Date(Date.now() - 172800000).toISOString().split('T')[0];
+      const workedYesterday = logs.some(l => l.date === yesterdayStr);
+      const workedPrevDay = logs.some(l => l.date === prevDayStr);
+
+      let nextDayIndex = 0;
+      if (logs.length > 0) {
+        const lastIndex = logs[logs.length - 1].dayIdx;
+        nextDayIndex = (lastIndex + 1) % ROUTINES.length;
+      }
+
+      if (workedToday) {
+        bannerTitle.innerText = "STATUS: WORKOUT COMPLETE FOR TODAY!";
+        bannerTitle.style.color = "var(--success)";
+        bannerSub.innerText = "Rest, hydrate, and get 8-9 hours of sleep to rebuild your muscle fibers!";
+        renderWorkoutView(logs[logs.length - 1].dayIdx, true);
+        document.getElementById('finishWorkoutBtn').style.display = 'none';
+        return;
+      }
+
+      if (workedYesterday && workedPrevDay) {
+        bannerTitle.innerText = "STATUS: MANDATORY REST DAY TODAY";
+        bannerTitle.style.color = "var(--pf-yellow)";
+        bannerSub.innerText = "You lifted 2 days in a row! Taking today off protects your joints & guarantees maximum muscle growth.";
+        renderWorkoutView(nextDayIndex, false);
+        return;
+      }
+
+      // Normal Workout Day
+      bannerTitle.innerText = `TODAY'S WORKOUT: ${ROUTINES[nextDayIndex].name}`;
+      bannerTitle.style.color = "var(--primary)";
+      bannerSub.innerText = "Follow the weight recommendations below and log your effort!";
+      renderWorkoutView(nextDayIndex, false);
+    }
+
+    function renderWorkoutView(routineIndex, isReadOnly) {
+      const container = document.getElementById('workoutContainer');
+      const routine = ROUTINES[routineIndex];
+      feedbackState = {};
+
+      container.innerHTML = routine.exercises.map(ex => {
+        const currentWeight = weights[ex.id] || ex.defaultW;
+        return `
+          <div class="ex-card">
+            <div class="ex-header">
+              <span>${ex.name}</span>
+              <span class="ex-muscle">${ex.muscle}</span>
+            </div>
+            <div class="weight-display">Target Weight: ${currentWeight} lbs</div>
+            <div style="font-size:0.8rem; color:var(--text-dim);">${ex.reps}</div>
+
+            <div class="set-checkboxes">
+              <span>Sets:</span>
+              <label><input type="checkbox" ${isReadOnly ? 'disabled checked' : ''}/> 1</label>
+              <label><input type="checkbox" ${isReadOnly ? 'disabled checked' : ''}/> 2</label>
+              <label><input type="checkbox" ${isReadOnly ? 'disabled checked' : ''}/> 3</label>
+            </div>
+
+            ${!isReadOnly ? `
+            <div class="traffic-btns">
+              <button type="button" class="traffic-btn easy" onclick="setFeedback('${ex.id}', 'easy', this)">🟢 Easy (+5lb)</button>
+              <button type="button" class="traffic-btn ok active" onclick="setFeedback('${ex.id}', 'ok', this)">🟡 Just Right</button>
+              <button type="button" class="traffic-btn hard" onclick="setFeedback('${ex.id}', 'hard', this)">🔴 Hard (-5lb)</button>
+            </div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setFeedback(exId, level, btn) {
+      feedbackState[exId] = level;
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function completeWorkout() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      let lastIndex = logs.length > 0 ? logs[logs.length - 1].dayIdx : -1;
+      let currentDayIndex = (lastIndex + 1) % ROUTINES.length;
+
+      // Adjust weights based on traffic light feedback
+      const routine = ROUTINES[currentDayIndex];
+      routine.exercises.forEach(ex => {
+        const feedback = feedbackState[ex.id] || 'ok';
+        let currentW = weights[ex.id] || ex.defaultW;
+        if (feedback === 'easy') currentW += 5;
+        if (feedback === 'hard') currentW = Math.max(5, currentW - 5);
+        weights[ex.id] = currentW;
+      });
+
+      // Save persistent weights and log
+      localStorage.setItem('ex_weights', JSON.stringify(weights));
+      logs.push({ date: todayStr, dayIdx: currentDayIndex });
+      localStorage.setItem('workout_logs', JSON.stringify(logs));
+
+      alert('Workout Logged! Next time this session comes up, your weights will automatically adjust.');
+      initScheduler();
+    }
+
+    // --- NUTRITION SCANNER & TRACKER LOGIC ---
+    const TARGETS = { cal: 2100, protein: 130, fiber: 28, calcium: 1300 };
+    let totals = JSON.parse(localStorage.getItem('daily_totals')) || { cal: 0, protein: 0, fiber: 0, calcium: 0 };
+    let loggedItems = JSON.parse(localStorage.getItem('daily_items')) || [];
+    let html5QrCode = null;
+
+    function calculateAndLog() {
+      const name = document.getElementById('foodName').value || 'Scanned Food';
+      const calPer = parseFloat(document.getElementById('calPerServing').value) || 0;
+      const protPer = parseFloat(document.getElementById('proteinPerServing').value) || 0;
+      const fibPer = parseFloat(document.getElementById('fiberPerServing').value) || 0;
+      const calcPer = parseFloat(document.getElementById('calciumPerServing').value) || 0;
+      const servings = parseFloat(document.getElementById('servingsEaten').value) || 1;
+
+      const itemCal = Math.round(calPer * servings);
+      const itemProt = Math.round(protPer * servings);
+      const itemFib = Math.round(fibPer * servings);
+      const itemCalc = Math.round(calcPer * servings);
+
+      totals.cal += itemCal; totals.protein += itemProt; totals.fiber += itemFib; totals.calcium += itemCalc;
+      loggedItems.push({ name, servings, itemCal, itemProt });
+
+      localStorage.setItem('daily_totals', JSON.stringify(totals));
+      localStorage.setItem('daily_items', JSON.stringify(loggedItems));
+
+      updateNutritionUI();
+      document.getElementById('calcForm').reset();
+      document.getElementById('servingsEaten').value = "1";
+    }
+
+    function updateNutritionUI() {
+      document.getElementById('calLabel').innerText = `${totals.cal} / ${TARGETS.cal} kcal`;
+      document.getElementById('proteinLabel').innerText = `${totals.protein} / ${TARGETS.protein} g`;
+      document.getElementById('fiberLabel').innerText = `${totals.fiber} / ${TARGETS.fiber} g`;
+      document.getElementById('calciumLabel').innerText = `${totals.calcium} / ${TARGETS.calcium} mg`;
+
+      document.getElementById('calBar').style.width = Math.min(100, (totals.cal / TARGETS.cal) * 100) + '%';
+      document.getElementById('proteinBar').style.width = Math.min(100, (totals.protein / TARGETS.protein) * 100) + '%';
+      document.getElementById('fiberBar').style.width = Math.min(100, (totals.fiber / TARGETS.fiber) * 100) + '%';
+      document.getElementById('calciumBar').style.width = Math.min(100, (totals.calcium / TARGETS.calcium) * 100) + '%';
+
+      const logContainer = document.getElementById('logList');
+      if (loggedItems.length === 0) {
+        logContainer.innerHTML = '<p style="font-size:0.8rem; color:var(--text-dim);">No meals logged yet.</p>';
+      } else {
+        logContainer.innerHTML = loggedItems.map(i => `
+          <div class="log-item">
+            <span><strong>${i.name}</strong> (${i.servings}x)</span>
+            <span>${i.itemCal} kcal | ${i.itemProt}g protein</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function resetDailyLog() {
+      totals = { cal: 0, protein: 0, fiber: 0, calcium: 0 };
+      loggedItems = [];
+      localStorage.removeItem('daily_totals');
+      localStorage.removeItem('daily_items');
+      updateNutritionUI();
+    }
+
+    function toggleScanner() {
+      const readerDiv = document.getElementById('reader');
+      const btn = document.getElementById('startScanBtn');
+
+      if (readerDiv.style.display === 'block') {
+        if (html5QrCode) {
+          html5QrCode.stop().then(() => {
+            readerDiv.style.display = 'none';
+            btn.innerText = 'Open Camera Scanner';
+          });
+        }
+      } else {
+        readerDiv.style.display = 'block';
+        btn.innerText = 'Close Scanner';
+        html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 250, height: 150 } },
+          (decodedText) => {
+            fetchOpenFoodFacts(decodedText);
+            html5QrCode.stop().then(() => {
+              readerDiv.style.display = 'none';
+              btn.innerText = 'Open Camera Scanner';
+            });
+          },
+          () => {}
+        ).catch(() => {
+          alert('Camera unavailable.');
+          readerDiv.style.display = 'none';
+          btn.innerText = 'Open Camera Scanner';
+        });
+      }
+    }
+
+    async function fetchOpenFoodFacts(barcode) {
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json`);
+        const data = await res.json();
+        if (data.status === 1 && data.product) {
+          const p = data.product; const nut = p.nutriments || {};
+          document.getElementById('foodName').value = p.product_name || 'Scanned Item';
+          document.getElementById('calPerServing').value = Math.round(nut['energy-kcal_serving'] || nut['energy-kcal_100g'] || 0);
+          document.getElementById('proteinPerServing').value = Math.round(nut['proteins_serving'] || nut['proteins_100g'] || 0);
+          document.getElementById('fiberPerServing').value = Math.round(nut['fiber_serving'] || nut['fiber_100g'] || 0);
+          document.getElementById('calciumPerServing').value = Math.round((nut['calcium_serving'] || nut['calcium_100g'] || 0) * 1000);
+          alert(`Scanned: ${p.product_name || 'Product'}`);
+        } else {
+          alert('Barcode not found in Open Food Facts database. Enter details manually.');
+        }
+      } catch (e) { alert('Network error scanning barcode.'); }
+    }
+
+    // Initialize Page
+    initScheduler();
+    updateNutritionUI();
+  </script>
+</body>
+</html>
